@@ -1251,9 +1251,10 @@ body.nobar #dots { opacity: 0; pointer-events: none; }
 #preader .prh button { flex: none; height: 40px; min-width: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); font: 600 16px/1 var(--font); cursor: pointer; }
 #preader .prh button:is(:hover, :focus-visible) { border-color: var(--accent); outline: none; }
 #preader .prx { font-size: 24px; padding: 0; }
-#preader .prb { --pw: 880px; flex: 1; min-height: 0; position: relative; overflow: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 22px; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); outline: none; overscroll-behavior: contain; }
-#preader .pp { position: relative; flex: none; width: var(--pw); margin: 0 auto; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 22%); }
+#preader .prb { --paper-zoom: 1; flex: 1; min-height: 0; position: relative; overflow: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 22px; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); outline: none; overscroll-behavior: contain; }
+#preader .pp { position: relative; flex: none; width: 880px; zoom: var(--paper-zoom); margin: 0 auto; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 22%); }
 #preader .pp img { display: block; width: 100%; height: 100%; }
+#preader .pp canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #preader .phl { position: absolute; border-radius: 3px; background: rgb(255 203 5 / 42%); box-shadow: 0 0 0 3px rgb(255 203 5 / 42%); mix-blend-mode: multiply; pointer-events: none; animation: phl 1.6s ease-out 1; }
 @keyframes phl { 0%, 30% { background: rgb(255 170 0 / 85%); box-shadow: 0 0 0 7px rgb(255 170 0 / 60%); } }
 /* a sentence the paper's pages hold: a click opens the paper at it */
@@ -1269,7 +1270,8 @@ body.nobar #dots { opacity: 0; pointer-events: none; }
 .unipaper .pg[hidden] { display: none; }
 .unipaper.real { padding: 0; background: #fff; }
 .unipaper.real > :not(.pg) { display: none; }
-@media (prefers-reduced-motion: reduce) { #pchip canvas, #pchip span, .pq.inpaper { transition: none; } #pchip.land::after, #preader .phl { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #pchip canvas, #pchip span, .pq.inpaper { transition: none; } #pchip.land::after, #preader .pp canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#preader .phl { animation: none; } }
 
 /* ---------- a first visit's guide (js/tour.js): a card with two or three steps, a ring round what each speaks of ---------- */
 #tour { position: absolute; left: 630px; top: 860px; z-index: 62; width: 660px; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; gap: 12px 20px; align-items: center; padding: 18px 20px 18px 24px; border-radius: 16px; border: 1.5px solid var(--accent); background: var(--panel); box-shadow: 0 18px 50px rgb(0 0 0 / 35%); animation: tourin .3s cubic-bezier(.22, 1, .36, 1); }
@@ -2488,7 +2490,7 @@ a.ppill.kb:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--mea
 <button type="button" id="pchip" aria-label="Open the paper" hidden><canvas aria-hidden="true"></canvas><span>Open the paper</span></button>
 <div id="pveil" hidden></div>
 <div id="preader" role="dialog" aria-label="The paper" hidden>
-  <div class="prh"><b class="prt"></b><span class="prs"></span><button type="button" class="prz" aria-pressed="false">Zoom in</button><button type="button" class="prx" aria-label="Close">&times;</button></div>
+  <div class="prh"><b class="prt"></b><span class="prs"></span><button type="button" class="prz" aria-pressed="false">Zoom in</button><button type="button" class="pr3" aria-label="3× zoom" aria-pressed="false">3×</button><button type="button" class="prx" aria-label="Close">&times;</button></div>
   <div class="prb" tabindex="0"></div>
 </div>
 <!-- a first visit's guide (js/tour.js), and the button that shows it again on a page that offers it -->
@@ -5738,7 +5740,7 @@ const PAPER_MEDIA = {
 };
 // The paper's pages and where each of the page's sentences stands in them (tools/paper.mjs; do not edit; the
 // paper's own material: never in git). Read by template/js/paper.js.
-const PAPER_PAGES = {"n":13,"w":612,"h":792,"sizes":[[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792]],"quotes":{"a devicefree gesture tracking scheme deployed on existing mobile devices as software":{"p":0,"r":[[0.2974,0.3496,0.1812,0.0101],[0.0879,0.3628,0.3907,0.0101],[0.0879,0.376,0.032,0.0101]]},"fingers are too big to control small screens":{"p":0,"r":[[0.6809,0.3445,0.2274,0.0101],[0.5177,0.3577,0.1939,0.0101]]},"provide inputs without blocking screen view":{"p":0,"r":[[0.7287,0.4238,0.1796,0.0101],[0.5177,0.437,0.0977,0.0101]]},"can work when users wear gloves or when the device is in the pocket":{"p":0,"r":[[0.7432,0.4502,0.1651,0.0101],[0.5177,0.4634,0.3907,0.0101],[0.5177,0.4766,0.1342,0.0101]]},"most existing solutions use customized hardware":{"p":0,"r":[[0.5323,0.832,0.376,0.0101],[0.5177,0.8452,0.1075,0.0101]]},"doppler shift based systems can only recognize predefined gestures":{"p":1,"r":[[0.1704,0.6867,0.3082,0.0101],[0.0879,0.6999,0.368,0.0101]]},"use speakers and microphones that already exist on most mobile devices":{"p":0,"r":[[0.3763,0.376,0.1023,0.0101],[0.0879,0.3892,0.324,0.0101]]},"user hands fingers are not attached with any device":{"p":0,"r":[[0.7568,0.2653,0.1515,0.0101],[0.5177,0.2785,0.1534,0.0101]]},"sound waves with frequency higher than 17 khz which are inaudible to most people":{"p":1,"r":[[0.3016,0.3269,0.177,0.0101],[0.0879,0.3401,0.3372,0.0101]]},"the wavelength is less than 2 cm":{"p":1,"r":[[0.4558,0.3401,0.0228,0.0101],[0.0879,0.3533,0.3907,0.0101],[0.0879,0.3667,0.0207,0.0098]]},"a small movement of a few millimeters will significantly change the phase":{"p":1,"r":[[0.1815,0.3666,0.2971,0.0101],[0.0879,0.3798,0.1634,0.0101]]},"treat the reflected signal as a phase modulated signal":{"p":3,"r":[[0.3763,0.5018,0.1023,0.0101],[0.0879,0.515,0.2069,0.0101]]},"the phase increases by 2π when the path length decreases by one wavelength":{"p":3,"r":[[0.4034,0.8584,0.0752,0.0101],[0.0879,0.8714,0.3907,0.0103],[0.0879,0.8848,0.0669,0.0101]]},"moving toward or away by the sign of the phase changes":{"p":3,"r":[[0.8203,0.5544,0.088,0.0101],[0.5177,0.5677,0.3907,0.0101],[0.5177,0.5809,0.0509,0.0101]]},"when the hand moves towards the microphone we observe an increase in the phase":{"p":3,"r":[[0.1244,0.832,0.3541,0.0101],[0.0879,0.8452,0.1466,0.0101]]},"the traces are close to circles":{"p":3,"r":[[0.3824,0.7263,0.0962,0.0101],[0.0879,0.7395,0.2012,0.0101]]},"when the hand is too far from the microphone the snr is too low":{"p":9,"r":[[0.7656,0.5121,0.1427,0.0101],[0.5177,0.5253,0.3907,0.0101],[0.5177,0.5385,0.198,0.0101]]},"the error increases when the movement speed is higher than 15 cm s":{"p":10,"r":[[0.1948,0.2181,0.2838,0.0101],[0.0879,0.2313,0.1206,0.0101]]},"the signal reflected by the object has much weaker energy compared to the signal travelled through the lineofsight los path":{"p":2,"r":[[0.3466,0.1389,0.132,0.0101],[0.0879,0.1521,0.3907,0.0101],[0.0879,0.1653,0.2275,0.0101]]},"challenging to separate the slowly changing static vector from the dynamic vector caused by a slow hand movement":{"p":4,"r":[[0.7914,0.581,0.117,0.0101],[0.5177,0.5942,0.3907,0.0101],[0.5177,0.6074,0.2032,0.0101]]},"there are dynamic multipaths when the hand moves":{"p":5,"r":[[0.2538,0.6735,0.2248,0.0101],[0.0879,0.6867,0.0733,0.0101]]},"it is difficult to determine the actual phase change from superimposed dynamic vectors":{"p":5,"r":[[0.2659,0.7791,0.2127,0.0101],[0.0879,0.7924,0.2992,0.0101]]},"cannot directly measure the absolute distance":{"p":1,"r":[[0.672,0.337,0.2364,0.0101],[0.5177,0.3502,0.0309,0.0101]]},"we cannot determine the movement direction only using the path length change due to the lack of the initial position":{"p":6,"r":[[0.1496,0.5212,0.329,0.0101],[0.0879,0.5344,0.3632,0.0101]]},"use the average of two nearby local maxima and minima as the static vector":{"p":4,"r":[[0.546,0.8452,0.3623,0.0101],[0.5177,0.8584,0.2058,0.0101]]},"subtract it to get the dynamic vector":{"p":5,"r":[[0.3868,0.4194,0.0918,0.0101],[0.0879,0.4326,0.2854,0.0101]]},"local extreme value detection algorithm":{"p":5,"r":[[0.6096,0.0753,0.249,0.0101]]},"the phases of the same multipath component are different under different frequencies":{"p":5,"r":[[0.4607,0.8188,0.0179,0.0101],[0.0879,0.832,0.3907,0.0101],[0.0879,0.8452,0.1094,0.0101]]},"use linear regression to find the best line that fits all distance change curves":{"p":5,"r":[[0.6074,0.832,0.301,0.0101],[0.5177,0.8452,0.1527,0.0101]]},"the delay of the peak gives the path length":{"p":6,"r":[[0.584,0.4132,0.2598,0.0103]]},"the position of the hand is determined through multiple path length measurements":{"p":7,"r":[[0.5323,0.3028,0.376,0.0101],[0.5177,0.316,0.125,0.0101]]},"figure 8 delay profile for a moving hand":{"p":6,"r":[[0.5584,0.7542,0.3091,0.0106]]},"the static vector could be much stronger compared to the sound waves reflected by hand":{"p":4,"r":[[0.6119,0.5018,0.2964,0.0101],[0.5177,0.515,0.3907,0.0101],[0.5177,0.5282,0.3907,0.0101],[0.5177,0.5414,0.0517,0.0101]]},"levd with multiple frequencies outperforms levd with a single frequency in accuracy by 21 on average":{"p":9,"r":[[0.2906,0.7791,0.188,0.0101],[0.0879,0.7924,0.3907,0.0101],[0.0879,0.8056,0.3907,0.0101]]},"remove frequencies with large regression errors to achieve a better linear regression result using the rest of frequencies":{"p":5,"r":[[0.5177,0.8848,0.3907,0.0101],[0.5177,0.898,0.3057,0.0101]]},"although the accuracy of the coarse grained measurement is low around 4 cm it serves well for providing an initial position":{"p":6,"r":[[0.3793,0.7061,0.0993,0.0101],[0.0879,0.7193,0.3907,0.0101],[0.0879,0.7325,0.3907,0.0101],[0.0879,0.7457,0.1676,0.0101]]},"an example dynamic path is from the speaker to the hand then to a nearby table and finally to the microphone":{"p":5,"r":[[0.2553,0.7131,0.2233,0.0101],[0.0879,0.7263,0.3907,0.0101],[0.0879,0.7395,0.0736,0.0101]]},"for 2 d tracking llap achieves a tracking error of 4 57 mm":{"p":10,"r":[[0.1026,0.6013,0.376,0.0098]]},"when the hand is more than 40 cm way the error increases to more than 14 mm":{"p":9,"r":[[0.6127,0.5517,0.2956,0.0101],[0.5177,0.5649,0.3168,0.0101]]},"llap achieves an average movement distance error of less than 8 7 mm when the hand moves for 10 cm at a distance of less than 35 cm":{"p":9,"r":[[0.1026,0.6868,0.376,0.0098],[0.0879,0.7,0.3907,0.0098],[0.0879,0.7132,0.0408,0.0098]]},"llap is robust to background noises and achieves an average error of 5 81 mm under noise interferences":{"p":9,"r":[[0.5323,0.6443,0.376,0.0098],[0.5177,0.6575,0.3907,0.0098]]},"obtained similar results as in 48 khz":{"p":4,"r":[[0.1135,0.0728,0.2223,0.0101]]},"combine the finegrained and coarsegrained measurements":{"p":7,"r":[[0.6932,0.0992,0.2151,0.0101],[0.5177,0.1125,0.1324,0.0101]]},"the placement of the microphones and speakers are not optimized for gesture tracking":{"p":8,"r":[[0.3126,0.8188,0.1659,0.0101],[0.0879,0.832,0.3648,0.0101]]},"when the hand is too far from the microphone the snr is too low which leads to larger errors":{"p":9,"r":[[0.7656,0.5121,0.1427,0.0101],[0.5177,0.5253,0.3907,0.0101],[0.5177,0.5385,0.3907,0.0101],[0.5177,0.5517,0.0904,0.0101]]},"when the hand is too close to the microphone the impact of the hand size increases":{"p":9,"r":[[0.4436,0.832,0.035,0.0101],[0.0879,0.8452,0.3907,0.0101],[0.0879,0.8584,0.0842,0.0101]]},"dopplerbased approaches cannot detect slow or small movements due to their limited frequency resolution":{"p":1,"r":[[0.5177,0.2842,0.3907,0.0101],[0.5177,0.2974,0.2399,0.0101]]},"the phase measured by cw signals is less noisy due to the narrower bandwidth compared to ofdm pulses":{"p":2,"r":[[0.3025,0.4841,0.1761,0.0101],[0.0879,0.4973,0.3907,0.0101],[0.0879,0.5105,0.0885,0.0101]]}}};
+const PAPER_PAGES = {"pdf":"paper/paper.pdf","n":13,"w":612,"h":792,"sizes":[[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792],[612,792]],"quotes":{"a devicefree gesture tracking scheme deployed on existing mobile devices as software":{"p":0,"r":[[0.2974,0.3496,0.1812,0.0101],[0.0879,0.3628,0.3907,0.0101],[0.0879,0.376,0.032,0.0101]]},"fingers are too big to control small screens":{"p":0,"r":[[0.6809,0.3445,0.2274,0.0101],[0.5177,0.3577,0.1939,0.0101]]},"provide inputs without blocking screen view":{"p":0,"r":[[0.7287,0.4238,0.1796,0.0101],[0.5177,0.437,0.0977,0.0101]]},"can work when users wear gloves or when the device is in the pocket":{"p":0,"r":[[0.7432,0.4502,0.1651,0.0101],[0.5177,0.4634,0.3907,0.0101],[0.5177,0.4766,0.1342,0.0101]]},"most existing solutions use customized hardware":{"p":0,"r":[[0.5323,0.832,0.376,0.0101],[0.5177,0.8452,0.1075,0.0101]]},"doppler shift based systems can only recognize predefined gestures":{"p":1,"r":[[0.1704,0.6867,0.3082,0.0101],[0.0879,0.6999,0.368,0.0101]]},"use speakers and microphones that already exist on most mobile devices":{"p":0,"r":[[0.3763,0.376,0.1023,0.0101],[0.0879,0.3892,0.324,0.0101]]},"user hands fingers are not attached with any device":{"p":0,"r":[[0.7568,0.2653,0.1515,0.0101],[0.5177,0.2785,0.1534,0.0101]]},"sound waves with frequency higher than 17 khz which are inaudible to most people":{"p":1,"r":[[0.3016,0.3269,0.177,0.0101],[0.0879,0.3401,0.3372,0.0101]]},"the wavelength is less than 2 cm":{"p":1,"r":[[0.4558,0.3401,0.0228,0.0101],[0.0879,0.3533,0.3907,0.0101],[0.0879,0.3667,0.0207,0.0098]]},"a small movement of a few millimeters will significantly change the phase":{"p":1,"r":[[0.1815,0.3666,0.2971,0.0101],[0.0879,0.3798,0.1634,0.0101]]},"treat the reflected signal as a phase modulated signal":{"p":3,"r":[[0.3763,0.5018,0.1023,0.0101],[0.0879,0.515,0.2069,0.0101]]},"the phase increases by 2π when the path length decreases by one wavelength":{"p":3,"r":[[0.4034,0.8584,0.0752,0.0101],[0.0879,0.8714,0.3907,0.0103],[0.0879,0.8848,0.0669,0.0101]]},"moving toward or away by the sign of the phase changes":{"p":3,"r":[[0.8203,0.5544,0.088,0.0101],[0.5177,0.5677,0.3907,0.0101],[0.5177,0.5809,0.0509,0.0101]]},"when the hand moves towards the microphone we observe an increase in the phase":{"p":3,"r":[[0.1244,0.832,0.3541,0.0101],[0.0879,0.8452,0.1466,0.0101]]},"the traces are close to circles":{"p":3,"r":[[0.3824,0.7263,0.0962,0.0101],[0.0879,0.7395,0.2012,0.0101]]},"when the hand is too far from the microphone the snr is too low":{"p":9,"r":[[0.7656,0.5121,0.1427,0.0101],[0.5177,0.5253,0.3907,0.0101],[0.5177,0.5385,0.198,0.0101]]},"the error increases when the movement speed is higher than 15 cm s":{"p":10,"r":[[0.1948,0.2181,0.2838,0.0101],[0.0879,0.2313,0.1206,0.0101]]},"the signal reflected by the object has much weaker energy compared to the signal travelled through the lineofsight los path":{"p":2,"r":[[0.3466,0.1389,0.132,0.0101],[0.0879,0.1521,0.3907,0.0101],[0.0879,0.1653,0.2275,0.0101]]},"challenging to separate the slowly changing static vector from the dynamic vector caused by a slow hand movement":{"p":4,"r":[[0.7914,0.581,0.117,0.0101],[0.5177,0.5942,0.3907,0.0101],[0.5177,0.6074,0.2032,0.0101]]},"there are dynamic multipaths when the hand moves":{"p":5,"r":[[0.2538,0.6735,0.2248,0.0101],[0.0879,0.6867,0.0733,0.0101]]},"it is difficult to determine the actual phase change from superimposed dynamic vectors":{"p":5,"r":[[0.2659,0.7791,0.2127,0.0101],[0.0879,0.7924,0.2992,0.0101]]},"cannot directly measure the absolute distance":{"p":1,"r":[[0.672,0.337,0.2364,0.0101],[0.5177,0.3502,0.0309,0.0101]]},"we cannot determine the movement direction only using the path length change due to the lack of the initial position":{"p":6,"r":[[0.1496,0.5212,0.329,0.0101],[0.0879,0.5344,0.3632,0.0101]]},"use the average of two nearby local maxima and minima as the static vector":{"p":4,"r":[[0.546,0.8452,0.3623,0.0101],[0.5177,0.8584,0.2058,0.0101]]},"subtract it to get the dynamic vector":{"p":5,"r":[[0.3868,0.4194,0.0918,0.0101],[0.0879,0.4326,0.2854,0.0101]]},"local extreme value detection algorithm":{"p":5,"r":[[0.6096,0.0753,0.249,0.0101]]},"the phases of the same multipath component are different under different frequencies":{"p":5,"r":[[0.4607,0.8188,0.0179,0.0101],[0.0879,0.832,0.3907,0.0101],[0.0879,0.8452,0.1094,0.0101]]},"use linear regression to find the best line that fits all distance change curves":{"p":5,"r":[[0.6074,0.832,0.301,0.0101],[0.5177,0.8452,0.1527,0.0101]]},"the delay of the peak gives the path length":{"p":6,"r":[[0.584,0.4132,0.2598,0.0103]]},"the position of the hand is determined through multiple path length measurements":{"p":7,"r":[[0.5323,0.3028,0.376,0.0101],[0.5177,0.316,0.125,0.0101]]},"figure 8 delay profile for a moving hand":{"p":6,"r":[[0.5584,0.7542,0.3091,0.0106]]},"the static vector could be much stronger compared to the sound waves reflected by hand":{"p":4,"r":[[0.6119,0.5018,0.2964,0.0101],[0.5177,0.515,0.3907,0.0101],[0.5177,0.5282,0.3907,0.0101],[0.5177,0.5414,0.0517,0.0101]]},"levd with multiple frequencies outperforms levd with a single frequency in accuracy by 21 on average":{"p":9,"r":[[0.2906,0.7791,0.188,0.0101],[0.0879,0.7924,0.3907,0.0101],[0.0879,0.8056,0.3907,0.0101]]},"remove frequencies with large regression errors to achieve a better linear regression result using the rest of frequencies":{"p":5,"r":[[0.5177,0.8848,0.3907,0.0101],[0.5177,0.898,0.3057,0.0101]]},"although the accuracy of the coarse grained measurement is low around 4 cm it serves well for providing an initial position":{"p":6,"r":[[0.3793,0.7061,0.0993,0.0101],[0.0879,0.7193,0.3907,0.0101],[0.0879,0.7325,0.3907,0.0101],[0.0879,0.7457,0.1676,0.0101]]},"an example dynamic path is from the speaker to the hand then to a nearby table and finally to the microphone":{"p":5,"r":[[0.2553,0.7131,0.2233,0.0101],[0.0879,0.7263,0.3907,0.0101],[0.0879,0.7395,0.0736,0.0101]]},"for 2 d tracking llap achieves a tracking error of 4 57 mm":{"p":10,"r":[[0.1026,0.6013,0.376,0.0098]]},"when the hand is more than 40 cm way the error increases to more than 14 mm":{"p":9,"r":[[0.6127,0.5517,0.2956,0.0101],[0.5177,0.5649,0.3168,0.0101]]},"llap achieves an average movement distance error of less than 8 7 mm when the hand moves for 10 cm at a distance of less than 35 cm":{"p":9,"r":[[0.1026,0.6868,0.376,0.0098],[0.0879,0.7,0.3907,0.0098],[0.0879,0.7132,0.0408,0.0098]]},"llap is robust to background noises and achieves an average error of 5 81 mm under noise interferences":{"p":9,"r":[[0.5323,0.6443,0.376,0.0098],[0.5177,0.6575,0.3907,0.0098]]},"obtained similar results as in 48 khz":{"p":4,"r":[[0.1135,0.0728,0.2223,0.0101]]},"combine the finegrained and coarsegrained measurements":{"p":7,"r":[[0.6932,0.0992,0.2151,0.0101],[0.5177,0.1125,0.1324,0.0101]]},"the placement of the microphones and speakers are not optimized for gesture tracking":{"p":8,"r":[[0.3126,0.8188,0.1659,0.0101],[0.0879,0.832,0.3648,0.0101]]},"when the hand is too far from the microphone the snr is too low which leads to larger errors":{"p":9,"r":[[0.7656,0.5121,0.1427,0.0101],[0.5177,0.5253,0.3907,0.0101],[0.5177,0.5385,0.3907,0.0101],[0.5177,0.5517,0.0904,0.0101]]},"when the hand is too close to the microphone the impact of the hand size increases":{"p":9,"r":[[0.4436,0.832,0.035,0.0101],[0.0879,0.8452,0.3907,0.0101],[0.0879,0.8584,0.0842,0.0101]]},"dopplerbased approaches cannot detect slow or small movements due to their limited frequency resolution":{"p":1,"r":[[0.5177,0.2842,0.3907,0.0101],[0.5177,0.2974,0.2399,0.0101]]},"the phase measured by cw signals is less noisy due to the narrower bandwidth compared to ofdm pulses":{"p":2,"r":[[0.3025,0.4841,0.1761,0.0101],[0.0879,0.4973,0.3907,0.0101],[0.0879,0.5105,0.0885,0.0101]]}}};
 PAPER_PAGES.pages = ["paper/p01.jpg","paper/p02.jpg","paper/p03.jpg","paper/p04.jpg","paper/p05.jpg","paper/p06.jpg","paper/p07.jpg","paper/p08.jpg","paper/p09.jpg","paper/p10.jpg","paper/p11.jpg","paper/p12.jpg","paper/p13.jpg"];
 // ================================================================ the windows a model names
 // A page's window (panel[name]) is a function that draws it, or one of the
@@ -9222,7 +9224,56 @@ const PCHIP = { x: 1822, y: 26, w: 60, h: 78 }; // the chip's place on the stage
 const pchip = document.getElementById("pchip"), preader = document.getElementById("preader"), pveil = document.getElementById("pveil");
 const prb = preader.querySelector(".prb"), prz = preader.querySelector(".prz");
 const P_FIT = 880, P_READ = 1560; // a page's width in the reader: the whole page, or wide enough to read a column
-let ptitle = null, pOpen = false, pZoom = false, pDivs = null;
+const pr3 = preader.querySelector(".pr3");
+let ptitle = null, pOpen = false, pZoom = 1, pDivs = null;
+const PDF_JS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/";
+let pDocument;
+const pVisible = new Set(), pRenders = new Map();
+
+function paperDocument() {
+  if (!pDocument) pDocument = import(PDF_JS + "pdf.min.mjs").then(pdfjs => {
+    pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS + "pdf.worker.min.mjs";
+    return pdfjs.getDocument(new URL(PAPER.pdf, document.baseURI).href).promise;
+  });
+  return pDocument;
+}
+
+function paperRelease(d) {
+  pRenders.get(d)?.task?.cancel();
+  pRenders.delete(d);
+  d.querySelector("canvas")?.remove();
+}
+
+// Keep a bitmap only for pages in view. A completed draw replaces the preview
+// (or the previous zoom) only if the reader still wants that page and scale.
+async function paperDraw(d) {
+  if (!pOpen) return;
+  const width = Math.ceil(Math.max(d.clientWidth * pZoom, d.getBoundingClientRect().width) * devicePixelRatio);
+  if (pRenders.get(d)?.width === width) return;
+  pRenders.get(d)?.task?.cancel();
+  const job = { width };
+  pRenders.set(d, job);
+  try {
+    const doc = await paperDocument();
+    if (pRenders.get(d) !== job) return;
+    const page = await doc.getPage(Number(d.dataset.page));
+    if (pRenders.get(d) !== job) return;
+    const viewport = page.getViewport({ scale: width / page.getViewport({ scale: 1 }).width });
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = Math.ceil(viewport.height);
+    canvas.setAttribute("aria-hidden", "true");
+    job.task = page.render({ canvasContext: canvas.getContext("2d"), viewport });
+    await job.task.promise;
+    if (pRenders.get(d) !== job) return;
+    d.querySelector("canvas")?.remove();
+    d.querySelector("img").after(canvas);
+  } catch (error) {
+    if (pRenders.get(d) !== job) return;
+    paperRelease(d);
+    console.warn("Using the paper preview:", error.message);
+  }
+}
 // a sentence's words as tools/lib/quote.mjs reads them (tools/paper.mjs, keyOf): the key it is found under
 const pKey = (s) => (s.normalize("NFKC").replace(/­/g, "").replace(/(?<=\p{L})[-‐‑](?=\p{L})/gu, "").replace(/\[\s*\d+(?:\s*[,–-]\s*\d+)*\s*\]/g, " ").toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).join(" ");
 const pMoves = () => !reduce && !(navigator.webdriver && !(window.__sw || {}).fly);
@@ -9230,13 +9281,37 @@ const P_EASE = "cubic-bezier(.22, 1, .36, 1)";
 
 function paperBuild() {
   if (pDivs) return;
+  const observer = PAPER.pdf && typeof IntersectionObserver !== "undefined" && new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting && pOpen) { pVisible.add(target); paperDraw(target); }
+      else { pVisible.delete(target); paperRelease(target); }
+    }
+  }, { root: prb });
   pDivs = PAPER.pages.map((src, i) => {
     const d = document.createElement("div"), im = document.createElement("img"), [w, h] = (PAPER.sizes && PAPER.sizes[i]) || [PAPER.w, PAPER.h];
     d.className = "pp"; d.style.aspectRatio = `${w} / ${h}`; im.alt = `The paper, page ${i + 1}`; im.loading = "lazy"; im.decoding = "async"; im.src = src;
-    d.appendChild(im); prb.appendChild(d); return d;
+    d.dataset.page = i + 1;
+    d.appendChild(im); prb.appendChild(d);
+    if (observer) observer.observe(d);
+    return d;
   });
 }
-function paperZoom(z) { pZoom = z; prb.style.setProperty("--pw", (z ? P_READ : P_FIT) + "px"); prz.textContent = z ? "Whole page" : "Zoom in"; prz.setAttribute("aria-pressed", String(z)); }
+function paperZoom(z) {
+  pZoom = z;
+  prb.style.setProperty("--paper-zoom", z);
+  prz.textContent = z === 1 ? "Zoom in" : "Whole page";
+  prz.setAttribute("aria-pressed", String(z !== 1));
+  pr3.setAttribute("aria-pressed", String(z === 3));
+  for (const d of pVisible) paperDraw(d);
+}
+
+// Page and reader rectangles share the deck transform. Scroll distances are in
+// the reader's own CSS pixels even when the whole stage is scaled to the window.
+function paperAim(d, x, y, anchor = 0.5) {
+  const page = d.getBoundingClientRect(), view = prb.getBoundingClientRect(), scale = view.width / prb.offsetWidth;
+  prb.scrollLeft += (page.left + page.width * x - view.left) / scale - prb.clientWidth / 2;
+  prb.scrollTop += (page.top + page.height * y - view.top) / scale - prb.clientHeight * anchor;
+}
 // the reader's box as it starts from, or ends at, the chip
 const paperFromChip = () => `translate(${PCHIP.x - preader.offsetLeft}px, ${PCHIP.y - preader.offsetTop}px) scale(${PCHIP.w / preader.offsetWidth}, ${PCHIP.h / preader.offsetHeight})`;
 // open the paper: at a sentence's passage (its key, and the source the page gives it), or at its first page
@@ -9245,25 +9320,23 @@ function paperOpen(key, src) {
   paperBuild();
   const at = key ? PAPER.quotes[key] : null;
   for (const x of prb.querySelectorAll(".phl")) x.remove();
-  paperZoom(!!at);
   preader.querySelector(".prs").textContent = at ? `${src ? src + " · " : ""}page ${at.p + 1} of ${PAPER.n}` : `${PAPER.n} pages`;
   const was = pOpen; pOpen = true;
   preader.hidden = false; pveil.hidden = false; pchip.classList.add("gone");
-  let first = null;
+  paperZoom(at ? P_READ / P_FIT : 1);
   if (at) for (const [p, rs] of [[at.p, at.r], ...Object.entries(at.more || {})]) for (const r of rs) {
     const m = document.createElement("i"); m.className = "phl";
     m.style.cssText = `left:${(r[0] * 100).toFixed(2)}%;top:${(r[1] * 100).toFixed(2)}%;width:${(r[2] * 100).toFixed(2)}%;height:${(r[3] * 100).toFixed(2)}%`;
-    pDivs[+p].appendChild(m); if (!first) first = m;
+    pDivs[+p].appendChild(m);
   }
   if (at) {
     // the passage in the reader's middle: its lines on its first page
     const d = pDivs[at.p], x0 = Math.min(...at.r.map((r) => r[0])), x1 = Math.max(...at.r.map((r) => r[0] + r[2])), y0 = Math.min(...at.r.map((r) => r[1])), y1 = Math.max(...at.r.map((r) => r[1] + r[3]));
-    prb.scrollLeft = d.offsetLeft + ((x0 + x1) / 2) * d.offsetWidth - prb.clientWidth / 2;
     // (a figure's caption stands under it, a table's or an algorithm's title over it: the caption low or high in the
     // reader, so that what it names is in view with it; the user, 2026-11-15 20:40Z: a figure's reference opens the
     // paper at the figure, as a sentence's does at the sentence)
     const cap = /^fig/i.test(src || "") ? 0.86 : /^(table|alg)/i.test(src || "") ? 0.14 : 0.5;
-    prb.scrollTop = d.offsetTop + ((y0 + y1) / 2) * d.offsetHeight - prb.clientHeight * cap;
+    paperAim(d, (x0 + x1) / 2, (y0 + y1) / 2, cap);
   } else { prb.scrollLeft = 0; prb.scrollTop = 0; }
   if (!was && pMoves()) {
     preader.animate([{ transform: paperFromChip(), opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: 480, easing: P_EASE });
@@ -9348,13 +9421,16 @@ if (PAPER) {
   pchip.addEventListener("click", (e) => { e.stopPropagation(); paperOpen(null); });
   pveil.addEventListener("click", (e) => { e.stopPropagation(); paperClose(); });
   preader.querySelector(".prx").addEventListener("click", (e) => { e.stopPropagation(); paperClose(); });
-  prz.addEventListener("click", (e) => {
-    e.stopPropagation();
-    // the same point of the paper stays in the reader's middle
-    const w0 = pZoom ? P_READ : P_FIT, cx = (prb.scrollLeft + prb.clientWidth / 2) / prb.scrollWidth, cy = (prb.scrollTop + prb.clientHeight / 2) / prb.scrollHeight;
-    paperZoom(!pZoom);
-    if (w0) { prb.scrollLeft = cx * prb.scrollWidth - prb.clientWidth / 2; prb.scrollTop = cy * prb.scrollHeight - prb.clientHeight / 2; }
-  });
+  function zoomAtCenter(z) {
+    const view = prb.getBoundingClientRect(), cx = view.left + view.width / 2, cy = view.top + view.height / 2;
+    const d = pDivs.find(el => el.getBoundingClientRect().bottom >= cy) || pDivs.at(-1);
+    const box = d.getBoundingClientRect(), x = (cx - box.left) / box.width, y = (cy - box.top) / box.height;
+    paperZoom(z);
+    paperAim(d, x, y);
+  }
+  prz.addEventListener("click", () => zoomAtCenter(pZoom === 1 ? P_READ / P_FIT : 1));
+  pr3.addEventListener("click", () => zoomAtCenter(pZoom === 3 ? 1 : 3));
+  addEventListener("resize", () => { for (const d of pVisible) paperDraw(d); });
   // the reader keeps its own pointer, wheel and click: the page under it does not turn, and its scene is not dragged
   for (const el of [preader, pveil, pchip]) for (const t of ["pointerdown", "pointermove", "pointerup", "wheel", "click", "touchstart"]) el.addEventListener(t, (e) => e.stopPropagation(), { passive: true });
   // Escape closes it; while it is open the keys are the reader's (they scroll it), not the deck's
@@ -12689,7 +12765,7 @@ const FB_H2C = "https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2can
 const PAGE_THUMBS = {"about":"thumbs/about.jpg","all":"thumbs/all.jpg","c1":"thumbs/c1.jpg","c2":"thumbs/c2.jpg","c3":"thumbs/c3.jpg","demo":"thumbs/demo.jpg","exp-ablation":"thumbs/exp-ablation.jpg","exp-array":"thumbs/exp-array.jpg","exp-general":"thumbs/exp-general.jpg","exp-kg":"thumbs/exp-kg.jpg","exp-kg2":"thumbs/exp-kg2.jpg","exp-physics":"thumbs/exp-physics.jpg","exp-related":"thumbs/exp-related.jpg","exp-world":"thumbs/exp-world.jpg","explore":"thumbs/explore.jpg","gap":"thumbs/gap.jpg","how":"thumbs/how.jpg","idea":"thumbs/idea.jpg","inuse":"thumbs/inuse.jpg","level-1":"thumbs/level-1.jpg","motivation":"thumbs/motivation.jpg","open":"thumbs/open.jpg","s1":"thumbs/s1.jpg","s2":"thumbs/s2.jpg","s3":"thumbs/s3.jpg","see-2":"thumbs/see-2.jpg","see":"thumbs/see.jpg","sense2sim":"thumbs/sense2sim.jpg","sim-real":"thumbs/sim-real.jpg","start-2":"thumbs/start-2.jpg","start":"thumbs/start.jpg","terms":"thumbs/terms.jpg","title":"thumbs/title.jpg","use":"thumbs/use.jpg","who":"thumbs/who.jpg"};
 // what each answer says it came from: the simulation (its repository's name, Sense2Sim-<paper>), the kit's version and
 // the kind of reader (as picked on the first page, or the default kind marked "not picked"); tools/site.mjs fills S2S_SITE
-const S2S_SITE = {"name":"Sense2Sim-LLAP","kit":"6.0.0-alpha.91","title":"Device-Free Gesture Tracking Using Acoustic Signals","url":"https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-LLAP/","build":"20261201T121352","opening":true};
+const S2S_SITE = {"name":"Sense2Sim-LLAP","kit":"6.0.0-alpha.93","title":"Device-Free Gesture Tracking Using Acoustic Signals","url":"https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-LLAP/","build":"20261201T211932","opening":true};
 const s2sSite = () => S2S_SITE.name || (location.pathname.match(/\/(Sense2Sim-[^/]+)\//) || [])[1] || document.title;
 // (with the page's build: a note names the very version it was written on, so a step moved since can be found; the owner, 2026-11-28)
 const s2sKit = () => [S2S_SITE.kit, S2S_SITE.build].filter(Boolean).join(" · ");
