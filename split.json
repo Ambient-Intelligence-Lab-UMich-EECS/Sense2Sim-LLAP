@@ -1,8 +1,8 @@
 {
   "from": {
-    "file": "/tmp/sw-site-LbGNIp/page/index.html",
-    "bytes": 9171520,
-    "sha256": "390f8a9658d7d7f954df102fdfdc6c43f51be6f64eb1c2581419786164ebc66d"
+    "file": "/tmp/sw-site-Vvt0Wv/page/index.html",
+    "bytes": 9171450,
+    "sha256": "788b75db8fe702d78b95dc396f705639f24196d8619dbce017813ad43abce01e"
   },
   "page": {
     "path": "index.html",
@@ -81,8 +81,8 @@
       "kind": "kg",
       "id": "exp-kg",
       "kb": true,
-      "bytes": 912607,
-      "sha256": "2d8d74baae908dd5fa303b053ea589d287bf9d8cc2bc6ecd3f12b415cb5ea016"
+      "bytes": 912537,
+      "sha256": "58329438d7e5a0844e0e72680845592d20923fbda53b1b91ec065c37db2c626a"
     },
     {
       "path": "world/llap-bed.glb.js",
