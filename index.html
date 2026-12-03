@@ -1174,7 +1174,7 @@ body.nobar #dots { opacity: 0; pointer-events: none; }
 /* a Universe page of one view: what the view shows is what the page is for, said large under the title (the user, 2026-11-15 23:03Z) */
 :is(#exp-kg, #exp-kg2) .uvtext.one .uvwhy:not([hidden]) { display: grid; gap: 12px; font-size: 25px; line-height: 1.36; }
 :is(#exp-kg, #exp-kg2) .uvtext.one .uvwhy b { font: 800 40px/1.12 var(--font); letter-spacing: -0.01em; color: var(--uv-me); text-wrap: balance; }
-:is(#exp-kg, #exp-kg2) .uvcard { display: grid; gap: 8px; padding: 18px 22px 20px; border-radius: 18px; border: 1.5px solid var(--uv-line); background: var(--uv-glass); backdrop-filter: blur(12px); box-shadow: 0 20px 60px var(--uv-shadow); }
+:is(#exp-kg, #exp-kg2) .uvcard { display: grid; gap: 8px; padding: 18px 22px 20px; border-radius: 18px; border: 1.5px solid var(--uv-line); background: var(--uv-glass); backdrop-filter: blur(12px); box-shadow: 0 20px 60px var(--uv-shadow); will-change: transform; } /* (its own layer, always: drawn over the Universe's moving canvas with its backdrop blurred, the card was a layer of its own on one load and not on the next, and a label at a half pixel came out a row apart: alpha.96) */
 :is(#exp-kg, #exp-kg2) .uvcard .k { font: 600 17px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--uv-me); }
 :is(#exp-kg, #exp-kg2) .uvcard .n { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; row-gap: 4px; }
 :is(#exp-kg, #exp-kg2) .uvcard .n b { font: 800 30px/1.12 var(--font); color: var(--uv-ink); }
@@ -1494,6 +1494,10 @@ h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; }
 .turns .yt, .tabs .yt { display: inline-block; margin-right: 4px; padding: 3px 10px 4px; border-radius: 999px; background: var(--act); color: var(--bg); font: 700 17px/1.2 var(--font); vertical-align: .12em; white-space: nowrap; }
 .turns li:not(.now) .yt { display: none; }
 .slide .text .later { display: none !important; }
+/* the readouts before the first step: shown, dimmed, still read (alpha.95, AmI 2026-12-02); full once a step is done */
+.slide .text .ros, .slide .text .ros .ro b { transition: color .3s ease, border-color .3s ease; }
+.slide .text .ros.pre { border-style: dashed; }
+.slide .text .ros.pre .ro b { color: var(--ink-2); } /* (dimmed by its colour, not its opacity: the text keeps its contrast) */
 .allctl { align-self: flex-start; margin: -4px 0 16px 50px; padding: 2px 0; border: 0; background: none; font: 500 16px/1.2 var(--font); color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .allctl:is(:hover, :focus-visible) { color: var(--act); outline: none; }
 .allctl.again { margin-top: -12px; } /* “Start again”, under “Show all controls”, kept in sight when that hides */
@@ -8246,6 +8250,7 @@ function defineLayout(id, cfg) {
   // a button: one of the paper's layouts put back
   st.act = (a) => { const name = a.startsWith("layout:") && a.slice(7); if (name && cfg.layouts[name]) { st.use(name); if (cfg.onLayout) cfg.onLayout(name); } };
   st.ctl = { ...(cfg.ctl || {}) }; st.use(names[0]);
+  st.ctl0 = { ...st.ctl }; // (what “Start again” puts back, js/sim-ui.js, with the first layout)
   LAYOUTS[id] = st; SIMS[id] = st;
   layoutPointer(st);
   return st;
@@ -9807,6 +9812,10 @@ function fitColumn(s) {
   const fits = [".turns", ":scope > .controls", ".morectl[open] > .controls"].flatMap((q) => [...t.querySelectorAll(q)]).filter(shown);
   const was = new Map(fits.map((e) => [e, e.offsetHeight]));
   for (const e of fits) { e.style.transition = "none"; e.style.maxHeight = ""; e.classList.remove("fitscroll"); }
+  // each part's own height, uncut: its box, not its scrollHeight (alpha.95: a step's hover help, hidden and absolute, hangs
+  // under the list by its height and is in its scrollHeight; alpha.94 slid the list to that height, cleared it, and the box
+  // fell back, twice a second, on a page of tabs)
+  const whole = new Map(fits.map((e) => [e, e.offsetHeight]));
   const focus = fitFocus && fits.includes(fitFocus) ? fitFocus : null, others = fits.filter((e) => e !== focus);
   const cut = (list, least) => { for (const e of list) {
     const over = flow() - limit; if (over <= 0) return true;
@@ -9821,28 +9830,42 @@ function fitColumn(s) {
   cut(others, 96) || cut(others, 56) || (focus && (cut([focus], 96) || cut([focus], 56)));
   // (a part that grows or gives way slides there, never jumps: the owner, 2026-11-29: “没有动画很生硬”)
   for (const e of fits) {
-    const to = e.style.maxHeight ? parseFloat(e.style.maxHeight) : e.scrollHeight, from = was.get(e);
+    const to = e.style.maxHeight ? parseFloat(e.style.maxHeight) : whole.get(e), from = was.get(e);
     if (!from || Math.abs(to - from) < 3 || fitBusyAnim) { e.style.transition = ""; continue; }
     const keep = e.style.maxHeight; e.style.maxHeight = from + "px"; void e.offsetHeight;
     e.style.transition = "max-height .28s ease"; e.style.maxHeight = to + "px";
     if (!keep) e.style.overflowY = "hidden";
-    clearTimeout(e._fitT); e._fitT = setTimeout(() => { e.style.transition = ""; if (!keep) { e.style.maxHeight = ""; e.style.overflowY = ""; } }, 320);
+    clearTimeout(e._fitT); e._fitT = setTimeout(() => { e._fitT = 0; e.style.transition = ""; if (!keep) { e.style.maxHeight = ""; e.style.overflowY = ""; } }, 320);
   }
 }
 let fitBusyAnim = false; // (the kit's own checks: no slide, the fit at once)
-// fitted again only when what decides the fit has changed: the page, its step, the content heights of the column's parts
-// (scrollHeight: read, never written, so a frame with nothing new costs no layout), its folds opened, its status line
+// A fit's slide still running (its max-height easing, above): the column is not fitted again until it ends, so a fit never
+// starts its own slide again (AmI's think-aloud, 2026-12-01, a paper's Real-to-Simulation Gap and Generalization study: “the window will adjust
+// the height by itself all the time without any interact or input”; each frame's signature read the heights the slide was
+// changing, each new fit started the slide again, and the steps' box moved for as long as the page was open)
+const fitMoving = (s) => !!s && [...s.querySelectorAll(".turns, .controls")].some((e) => e._fitT);
+// fitted again only when what decides the fit has changed: the page, its step, the heights of the column's parts (read,
+// never written, so a frame with nothing new costs no layout), its folds opened, its status line. The heights are boxes
+// (offsetHeight), not scrollHeight: what hangs out of a part unseen (a hover help, absolute) and what a slide clips do not
+// change them; a part the fit holds (its max-height) is read at its content's height, so new content in it is seen (alpha.95)
 let fitSig = "";
-function fitIfChanged(s) {
-  const t = s && s.querySelector(":scope > .text, .only:not([hidden]) > .text"); if (!t) return;
+function fitSigOf(s) {
+  const t = s && s.querySelector(":scope > .text, .only:not([hidden]) > .text"); if (!t) return "";
+  const box = (e) => (e.getClientRects().length ? (e.style.maxHeight ? "h" + e.scrollHeight : e.offsetHeight) : 0);
   const parts = [...t.querySelectorAll(".ros, .morectl, .controls, .turns")];
-  const sig = cur + "|" + step + "|" + [...t.children].map((c) => (c.getClientRects().length ? c.scrollHeight : 0)).join(",") + "|" + parts.map((e) => e.scrollHeight + (e.open ? "o" : "")).join(",") + "|" + [...s.querySelectorAll(".capsule")].map((c) => c.offsetTop).join(",");
-  if (sig === fitSig) return; fitSig = sig; fitColumn(s); fitSig = cur + "|" + step + "|" + [...t.children].map((c) => (c.getClientRects().length ? c.scrollHeight : 0)).join(",") + "|" + parts.map((e) => e.scrollHeight + (e.open ? "o" : "")).join(",") + "|" + [...s.querySelectorAll(".capsule")].map((c) => c.offsetTop).join(",");
+  return cur + "|" + step + "|" + [...t.children].map((c) => (c.getClientRects().length ? c.offsetHeight : 0)).join(",") + "|" + parts.map((e) => box(e) + (e.open ? "o" : "")).join(",") + "|" + [...s.querySelectorAll(".capsule")].map((c) => c.offsetTop).join(",");
+}
+function fitIfChanged(s) {
+  if (fitMoving(s)) return; // (its slide ends first; what changed meanwhile is fitted then)
+  const sig = fitSigOf(s); if (!sig || sig === fitSig) return;
+  fitSig = sig; fitColumn(s); fitSig = fitSigOf(s);
 }
 { let fitT = 0, busy = false;
   // a fit changes the column's size, which the observer sees: its own changes are not answered (no loop), and only a fold or a
-  // control the reader opens is fitted at once (a paper, 2026-11-23: an observer answering itself kept a page from starting)
-  const fit = () => { if (busy) return; busy = true; try { fitColumn(slides[cur]); } catch (e) {} requestAnimationFrame(() => requestAnimationFrame(() => { busy = false; })); };
+  // control the reader opens is fitted at once (a paper, 2026-11-23: an observer answering itself kept a page from starting).
+  // The observer, the timer and a click fit only what has changed, and never while a slide runs (alpha.95: before, each of
+  // them fitted the column again whatever it showed, every 1.5 s at least, and started the slide again)
+  const fit = () => { if (busy || fitMoving(slides[cur])) return; busy = true; try { fitIfChanged(slides[cur]); } catch (e) {} requestAnimationFrame(() => requestAnimationFrame(() => { busy = false; })); };
   const later = () => { clearTimeout(fitT); fitT = setTimeout(fit, 30); };
   const now = () => { fit(); later(); };
   document.addEventListener("toggle", now, true); document.addEventListener("click", later, true); addEventListener("resize", later);
@@ -9917,8 +9940,9 @@ function turnNow(sec) {
       // (2026-11-17: any control no step names, not the tries alone; on arrival a page shows its first step only)
       (el.closest("label.slider") || el).classList.toggle("later", !open && (named.has(n) ? !reached.has(n) : true));
     }
-    // the readouts come with the first try's numbers: until a step is done there is nothing of the reader's to read
-    for (const r of box.querySelectorAll(".ros")) r.classList.toggle("later", !all && at === 0 && lis.length > 0);
+    // the readouts are there from arrival, dimmed until a step is done, then full, in place: no layout jump (AmI, 2026-12-02,
+    // alpha.95: “第一步前也显示读数”, after a think-aloud's “no reading” on pages whose readouts waited for the first try)
+    for (const r of box.querySelectorAll(".ros")) { r.classList.remove("later"); r.classList.toggle("pre", !all && at === 0 && lis.length > 0); }
     for (const g of box.querySelectorAll(".presets")) g.classList.toggle("later", ![...g.querySelectorAll(".btn")].some((b) => !b.classList.contains("later")));
     for (const m of box.querySelectorAll(".morectl")) m.classList.toggle("later", !open);
     const more = ol.nextElementSibling; if (more && more.matches(".allctl")) more.hidden = open;
@@ -11332,7 +11356,9 @@ for (const sec of document.querySelectorAll(".slide.sim")) {
   for (const all of sec.querySelectorAll(".allctl")) {
     const b = document.createElement("button"); b.type = "button"; b.className = "allctl again"; b.textContent = "↺ Start again";
     b.title = "Every control back to where this page began";
-    b.addEventListener("click", (e) => { e.stopPropagation(); const st = SIMS[id]; if (!st) return; st.undo = {}; setMany(id, Object.fromEntries(Object.entries(st.ctl0).filter(([k]) => k !== "auto"))); st.rest = st.cfg.rest.slice(); syncControls(id); });
+    // (a layout's page, js/layout.js: its controls as given and its first layout put back; alpha.95: it has no rest, and
+    // the button threw “Cannot convert undefined or null to object” and put nothing back, a check's page error on a paper)
+    b.addEventListener("click", (e) => { e.stopPropagation(); const st = SIMS[id]; if (!st) return; st.undo = {}; setMany(id, Object.fromEntries(Object.entries(st.ctl0 || {}).filter(([k]) => k !== "auto"))); if (st.layout) { if (st.act) st.act("layout:" + Object.keys(st.cfg.layouts)[0]); } else st.rest = st.cfg.rest.slice(); syncControls(id); });
     all.after(b);
   }
   for (const el of sec.querySelectorAll("[data-act]")) el.addEventListener("click", (e) => { e.stopPropagation(); if (el.dataset.act === "reset") SIMS[id].reset(); if (el.dataset.act === "clear" && PAGES[id].clear) PAGES[id].clear(); if (SIMS[id].act) { SIMS[id].act(el.dataset.act); syncControls(id); } lightBy(id, el.dataset.act, undefined, el); turnUsed(id, "act:" + el.dataset.act); });
@@ -12765,7 +12791,7 @@ const FB_H2C = "https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2can
 const PAGE_THUMBS = {"about":"thumbs/about.jpg","all":"thumbs/all.jpg","c1":"thumbs/c1.jpg","c2":"thumbs/c2.jpg","c3":"thumbs/c3.jpg","demo":"thumbs/demo.jpg","exp-ablation":"thumbs/exp-ablation.jpg","exp-array":"thumbs/exp-array.jpg","exp-general":"thumbs/exp-general.jpg","exp-kg":"thumbs/exp-kg.jpg","exp-kg2":"thumbs/exp-kg2.jpg","exp-physics":"thumbs/exp-physics.jpg","exp-related":"thumbs/exp-related.jpg","exp-world":"thumbs/exp-world.jpg","explore":"thumbs/explore.jpg","gap":"thumbs/gap.jpg","how":"thumbs/how.jpg","idea":"thumbs/idea.jpg","inuse":"thumbs/inuse.jpg","level-1":"thumbs/level-1.jpg","motivation":"thumbs/motivation.jpg","open":"thumbs/open.jpg","s1":"thumbs/s1.jpg","s2":"thumbs/s2.jpg","s3":"thumbs/s3.jpg","see-2":"thumbs/see-2.jpg","see":"thumbs/see.jpg","sense2sim":"thumbs/sense2sim.jpg","sim-real":"thumbs/sim-real.jpg","start-2":"thumbs/start-2.jpg","start":"thumbs/start.jpg","terms":"thumbs/terms.jpg","title":"thumbs/title.jpg","use":"thumbs/use.jpg","who":"thumbs/who.jpg"};
 // what each answer says it came from: the simulation (its repository's name, Sense2Sim-<paper>), the kit's version and
 // the kind of reader (as picked on the first page, or the default kind marked "not picked"); tools/site.mjs fills S2S_SITE
-const S2S_SITE = {"name":"Sense2Sim-LLAP","kit":"6.0.0-alpha.94","title":"Device-Free Gesture Tracking Using Acoustic Signals","url":"https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-LLAP/","build":"20261202T041659","opening":true};
+const S2S_SITE = {"name":"Sense2Sim-LLAP","kit":"6.0.0-alpha.96","title":"Device-Free Gesture Tracking Using Acoustic Signals","url":"https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-LLAP/","build":"20261202T180257","opening":true};
 const s2sSite = () => S2S_SITE.name || (location.pathname.match(/\/(Sense2Sim-[^/]+)\//) || [])[1] || document.title;
 // (with the page's build: a note names the very version it was written on, so a step moved since can be found; the owner, 2026-11-28)
 const s2sKit = () => [S2S_SITE.kit, S2S_SITE.build].filter(Boolean).join(" · ");
